@@ -177,7 +177,44 @@ A 20% reduction of the **$503,506.14** budget equals **$100,701.23**. Using a CT
    * *Action:* Pause or cap spend during those 34 underperforming platform-months to immediately save **$104,532.02 (20.76% of budget)**, or redeploy a portion of that capital into uncapped months on `TikTok Ads` (**24.02x ROAS, $3.06 CPA**) and `Influencer` (**22.70x ROAS, $3.39 CPA**).
 
 ---
+6. AI-Assisted SQL Validation (Upgrade)
 
+Question: Can an AI assistant write correct MySQL for this schema, and how do I check its output before trusting it?
+
+Disclosure: The queries in sql/06_ai_generated_queries.sql were written by an AI assistant ([AI tool and model used]) from my prompt. I did not hand-write them. I checked every result against answers from my own reconciled scripts (00 to 03).
+
+Method
+Chose 10 questions on the orders table whose answers I had already verified in my own SQL scripts (00_validation_checks.sql, 01_category_profitability.sql, 02_channel_analysis.sql, 03_return_rate_analysis.sql).
+Wrote a reusable prompt with the table and column definitions, the business rules (net revenue and profit formulas), and output rules: return one query only, and say what is missing instead of guessing.
+Ran each question, executed the SQL the AI returned in MySQL, and compared the output to my verified answer.
+For every miss, recorded the cause, fixed the prompt, and re-ran the question.
+Results
+#	Question	Verified answer	Verified in	Matched first try?	Cause of miss	Fix	Matched after fix?
+1	Total cost	$179,984.54	00_validation_checks.sql	No	I wrote total_cost; the column is total_costs	Corrected the column name in the prompt	Yes
+2	Net margin, Electronics and Books	31.13% and 11.94%	01	Yes			
+3	Margin gap between them	19.19 pts	01	Yes			
+4	Total net profit after discounts and returns	$56.3K	00	Yes			
+5	Net profit per order, Website vs Marketplace	$31.60 and $15.40	02	Yes			
+6	Total number of orders	2,000	00	Yes			
+7	Revenue lost to returns	$22.2K	03	No	The AI assumed returned is 1/0; it stores 'Yes'/'No'	Added "returned is text 'Yes' or 'No'" to the prompt	Yes
+8	Channel with highest profit per order	Mobile App ($36.32)	02	Yes			
+9	Which cost drives the Electronics vs Books gap	Shipping, 17.32 pts	01	No	I wrote shiping_cost; the column is shipping_cost	Corrected the column name in the prompt	Yes
+10	Return rate, Electronics	8.61%	01	Yes			
+What I found
+7 of 10 matched on the first try.
+All 3 misses came from my prompt, not the AI's SQL logic: two misspelled column names and one missing detail about how returned is stored.
+On the returned miss, the AI flagged its assumption in a SQL comment but still guessed, even though my prompt told it to ask when something was missing.
+After fixing the prompt, all 3 matched, so 10 of 10 on this set.
+The full prompt is in ai_validation/prompt_v2.md, and the results table is in ai_validation/ai_sql_test_results.xlsx.
+Limits
+Small test: 10 questions on one table, with no joins and no window functions.
+I fixed the prompt using these same 10 questions. The 10 of 10 result shows the prompt works on this set, not that it generalizes to new questions.
+The "correct" answers come from my own earlier SQL scripts, which I reconciled in 00_validation_checks.sql.
+BrightCart is a simulated retailer.
+Next steps
+Add held-out questions the prompt has not been tuned on, including a join and a window-function query.
+Add a trap question: "total profit after ad spend." A correct answer must not net the $8.15M of attributed ad revenue against order revenue (see the data note in section 1).
+Write a Python script that runs row-count, total and benchmark checks on any AI-generated query and prints PASS or FAIL.
 ## 6. Repository Structure
 
 ```text

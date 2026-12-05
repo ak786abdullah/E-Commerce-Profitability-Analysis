@@ -220,7 +220,8 @@ brightcart-profitability-analysis/
    Execute `sql/00_validation_checks.sql` to verify zero duplicate `order_id` rows and confirm the native `total_costs`, `net_revenue`, and `profit` accounting identities.
 3. **Build Analytical Views & Run Queries:**
    Execute scripts `01` through `05` in `sql/` in order to generate the views and reproduce the output CSVs in `data/outputs/`.
-
+4. **AI validation (optional):**
+   Open ai_validation/prompt_v2.md, give it to an AI assistant with one question from ai_validation/ai_sql_test_results.xlsx, run the SQL it returns, and compare the result    to the verified answer in the same file.
 ---
 
 ## Author

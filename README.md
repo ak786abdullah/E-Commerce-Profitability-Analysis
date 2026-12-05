@@ -56,7 +56,7 @@ To fix this in **v2**, I switched to a **MySQL ELT (Extract, Load, Transform)** 
 | **2. Data QA & Reconciliation** | MySQL (`00_validation_checks.sql`) | Primary-key uniqueness checks, cost-component verification, and gross-to-net revenue/profit accounting validation |
 | **3. Analytical Modeling** | MySQL Views, CTEs & Window Functions | Reusable SQL views (`vv_category_profitability`, `vv_channel_analysis`, `vv_return_rate_by_category_channel`, `vv_Marketing_ROI_by_platform`) using `DENSE_RANK()`, conditional `CASE WHEN` pivots, and `SUM() OVER (ORDER BY roas ASC ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)` |
 | **4. Executive Presentation** | Slide Deck (PDF / HTML) | Recommendation-first visual narrative for executive stakeholders |
-
+| 5. AI-Assisted Query Validation | AI assistant + MySQL | AI-written queries tested against answers verified in my own SQL; misses traced to causes and the prompt fixed |
 ---
 
 ## 4. Key Findings & SQL Outputs
